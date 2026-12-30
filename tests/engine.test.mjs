@@ -56,6 +56,11 @@ test("translates the product pages shown in the app", () => {
   assert.equal(translateString("customer said the model failed on invoice 1042", pack, true), null);
 });
 
+test("covers a button sentence made of known words and leaves names alone", () => {
+  assert.equal(translateString("View all projects", pack, true), "查看全部项目");
+  assert.equal(translateString("Test Project", pack, true), null);
+});
+
 test("does not translate bare JSON tokens", () => {
   for (const token of ["true", "false", "null", "undefined", "string", "of", "is"]) {
     assert.equal(translateString(token, pack, true), null);

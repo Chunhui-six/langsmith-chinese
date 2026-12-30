@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LangSmith 简体中文",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "把 LangSmith 的菜单、页面、弹窗和按钮提示切换为简体中文。不改追踪内容、代码和模型输出。",
   "permissions": ["storage"],
   "background": {

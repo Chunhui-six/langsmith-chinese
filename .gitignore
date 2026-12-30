@@ -5,3 +5,4 @@ __pycache__/
 *.crx
 *.pem
 extension.zip
+.mine-cache/

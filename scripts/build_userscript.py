@@ -11,7 +11,7 @@ data = json.dumps(payload(), ensure_ascii=False, separators=(",", ":"))
 header = """// ==UserScript==
 // @name         LangSmith 简体中文
 // @namespace    https://smith.langchain.com/
-// @version      1.1.0
+// @version      1.2.0
 // @description  把 LangSmith 界面切换为简体中文，不改追踪内容和代码
 // @match        https://smith.langchain.com/*
 // @match        https://*.smith.langchain.com/*

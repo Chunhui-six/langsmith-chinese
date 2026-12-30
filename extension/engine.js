@@ -42,7 +42,15 @@
       const to = normalize(value);
       if (from && to) verbMap.set(from.toLowerCase(), to);
     }
-    return { map, lower, rev, rules: compiledRules, verbs: verbMap };
+    const phrases = [];
+    for (const [from, to] of map) {
+      if (from.length < 3) continue;
+      phrases.push({ lower: from.toLowerCase(), zh: to });
+    }
+    phrases.sort(function (a, b) {
+      return b.lower.length - a.lower.length;
+    });
+    return { map, lower, rev, rules: compiledRules, verbs: verbMap, phrases: phrases };
   }
 
   function lookupExact(pack, text) {
@@ -74,8 +82,96 @@
     return verb + noun;
   }
 
+  const GLUE = {
+    the: "",
+    a: "",
+    an: "",
+    to: "",
+    for: "",
+    of: "的",
+    with: "",
+    your: "你的",
+    and: "和",
+    or: "或",
+    in: "",
+    on: "",
+    from: "从",
+    before: "在",
+    after: "之后",
+    per: "每",
+    until: "直到",
+    into: "",
+    over: "",
+    by: "按",
+    when: "当",
+    if: "如果",
+    not: "不",
+    no: "没有",
+    all: "全部",
+    this: "此",
+    that: "该",
+  };
+
+  function segmentTranslate(text, pack) {
+    if (!pack.phrases || text.length < 8 || text.length > 180) return null;
+    if (!/\b(a|an|the|to|for|of|with|your|and|or|in|on|from|before|after|per|until|into|over|by|when|if|not|no|all|this|that)\b/i.test(text)) {
+      return null;
+    }
+    if (/[{}<>`$]|https?:|trace_|[a-f0-9]{8}-/i.test(text)) return null;
+    const lower = text.toLowerCase();
+    let index = 0;
+    let output = "";
+    while (index < text.length) {
+      const current = text[index];
+      if (/[\s]/.test(current)) {
+        index += 1;
+        continue;
+      }
+      if (/[,.;:!?，。！？、()[\]/+&~#·-]/.test(current)) {
+        if (current === ",") output += "，";
+        else if (current === "?") output += "？";
+        else if (current === "!") output += "！";
+        else if (current === "." && index === text.length - 1) output += "。";
+        else if (current !== ".") output += current;
+        index += 1;
+        continue;
+      }
+      const number = text.slice(index).match(/^[0-9$][0-9,.:$%+-]*/);
+      if (number) {
+        output += number[0];
+        index += number[0].length;
+        continue;
+      }
+      const word = lower.slice(index).match(/^[a-z]+/);
+      if (word && Object.prototype.hasOwnProperty.call(GLUE, word[0])) {
+        const end = index + word[0].length;
+        if (end >= text.length || /[^A-Za-z0-9]/.test(text[end])) {
+          output += GLUE[word[0]];
+          index = end;
+          continue;
+        }
+      }
+      let matched = null;
+      for (let i = 0; i < pack.phrases.length; i += 1) {
+        const phrase = pack.phrases[i];
+        if (!lower.startsWith(phrase.lower, index)) continue;
+        const end = index + phrase.lower.length;
+        const boundary = end >= text.length || /[^A-Za-z0-9]/.test(text[end]);
+        if (boundary) {
+          matched = phrase;
+          break;
+        }
+      }
+      if (!matched) return null;
+      output += matched.zh;
+      index += matched.lower.length;
+    }
+    if (!output || /[A-Za-z]{3,}/.test(output)) return null;
+    return output;
+  }
+
   function translateCore(text, pack) {
-    return lookupExact(pack, text) || applyRules(pack, text) || compose(pack, text);
+    return lookupExact(pack, text) || applyRules(pack, text) || compose(pack, text) || segmentTranslate(text, pack);
   }
 
   function translateString(raw, pack, toZh) {

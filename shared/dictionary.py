@@ -1500,6 +1500,9 @@ EXTRA = {
 
 
 def payload():
+    from pages import PAGES
+
     merged = dict(STRINGS)
     merged.update(EXTRA)
+    merged.update(PAGES)
     return {"strings": merged, "rules": RULES, "verbs": VERBS}
