@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>LangSmith 汉化</title>
+    <style>
+      body {
+        margin: 0;
+        width: 280px;
+        color: #14221f;
+        background: #f4fbf9;
+        font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      main {
+        padding: 14px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      p {
+        margin: 0 0 12px;
+        color: #3d524c;
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #0f766e;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.secondary {
+        margin-top: 8px;
+        background: #e7f3f0;
+        color: #134e48;
+      }
+      #missing {
+        margin-top: 10px;
+        color: #3d524c;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>LangSmith 界面语言</h1>
+      <p id="state">正在读取当前语言…</p>
+      <button id="toggle" type="button">切换语言</button>
+      <button id="copy" class="secondary" type="button">复制尚未收录的按钮文案</button>
+      <div id="missing"></div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

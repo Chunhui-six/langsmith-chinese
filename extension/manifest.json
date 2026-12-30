@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "LangSmith 简体中文",
+  "version": "1.1.0",
+  "description": "把 LangSmith 的菜单、页面、弹窗和按钮提示切换为简体中文。不改追踪内容、代码和模型输出。",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "LangSmith 汉化",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://smith.langchain.com/*",
+        "https://*.smith.langchain.com/*"
+      ],
+      "js": ["engine.js", "content.js"],
+      "css": ["toggle.css"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["locales/zh-CN.json"],
+      "matches": [
+        "https://smith.langchain.com/*",
+        "https://*.smith.langchain.com/*"
+      ]
+    }
+  ]
+}

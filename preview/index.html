@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LangSmith</title>
+    <style>
+      body { margin: 0; font: 14px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif; color: #14221f; background: #fff; }
+      .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+      nav { padding: 16px; background: #10211e; color: white; }
+      nav button, nav a { display: block; width: 100%; margin: 6px 0; color: inherit; background: transparent; border: 0; text-align: left; font: inherit; }
+      main { padding: 24px; }
+      dialog { border: 0; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+      pre { background: #f4f4f4; padding: 8px; }
+      #result { margin-top: 16px; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <nav aria-label="Primary">
+        <button type="button">Home</button>
+        <button type="button">Tracing</button>
+        <button type="button">Monitoring</button>
+        <a href="#datasets">Datasets &amp; Experiments</a>
+        <a href="#queues">Annotation Queues</a>
+        <button type="button">Prompts</button>
+        <button type="button">Playground</button>
+        <button type="button">Deployments</button>
+        <button type="button">Settings</button>
+      </nav>
+      <main>
+        <h1>Projects</h1>
+        <p>Search projects</p>
+        <button type="button" id="create">Create project</button>
+        <button type="button" title="toggle password visibility" aria-label="More options">...</button>
+        <p>Last 7 days</p>
+        <p>3 hours ago</p>
+        <pre>const note = "Last 7 days";</pre>
+        <p id="user">customer said the model failed on invoice 1042</p>
+        <dialog open>
+          <h2>Delete project</h2>
+          <p>This action cannot be undone.</p>
+          <button type="button">Cancel</button>
+          <button type="button">Delete</button>
+        </dialog>
+        <p id="result">pending</p>
+      </main>
+    </div>
+    <script src="../extension/engine.js"></script>
+    <script>
+      fetch("../extension/locales/zh-CN.json")
+        .then((res) => res.json())
+        .then((data) => {
+          const pack = LangSmithZh.compile(data.strings, data.rules, data.verbs);
+          LangSmithZh.start(pack, { enabled: true, setEnabled: function () {} });
+          const expectZh = ["首页", "追踪", "监控", "数据集与实验", "标注队列", "提示词", "演练场", "部署", "设置", "创建项目", "最近 7 天", "3 小时前", "此操作无法撤销。"];
+          const text = document.body.innerText;
+          const missing = expectZh.filter((item) => !text.includes(item));
+          const codeIntact = document.querySelector("pre").innerText.includes("Last 7 days");
+          const userIntact = document.querySelector("#user").innerText.includes("invoice 1042");
+          const titleOk = document.querySelector("button[title]").getAttribute("title") === "切换密码可见性";
+          const ok = missing.length === 0 && codeIntact && userIntact && titleOk;
+          const result = document.querySelector("#result");
+          result.dataset.ok = ok ? "yes" : "no";
+          result.textContent = ok ? "PASS" : "FAIL " + missing.join(" | ");
+        });
+    </script>
+  </body>
+</html>
